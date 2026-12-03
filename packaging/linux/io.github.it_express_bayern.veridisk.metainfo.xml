@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.it_express_bayern.veridisk</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>VeriDisk</name>
+  <summary>Check real capacity, health and speed of drives</summary>
+  <summary xml:lang="de">Echte Kapazität, Gesundheit und Geschwindigkeit von Datenträgern prüfen</summary>
+  <description>
+    <p>
+      VeriDisk detects fake USB sticks, memory cards and SSDs by writing and
+      verifying test data. It also shows SMART health data and measures read
+      and write speed.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.it_express_bayern.veridisk.desktop</launchable>
+  <developer_name>IT-EXPRESS-Bayern</developer_name>
+  <url type="homepage">https://github.com/IT-EXPRESS-Bayern/veridisk</url>
+  <url type="bugtracker">https://github.com/IT-EXPRESS-Bayern/veridisk/issues</url>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="1.0.0" date="2026-12-03"/>
+  </releases>
+</component>
