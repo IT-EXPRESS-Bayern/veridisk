@@ -1,0 +1,5 @@
+/dist/
+/appimagetool
+*.syso
+*.exe
+/veridisk

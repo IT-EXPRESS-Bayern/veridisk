@@ -1,0 +1,119 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.20"
+      - name: gofmt
+        run: test -z "$(gofmt -l .)"
+      - name: vet
+        run: |
+          for os in linux windows darwin; do
+            GOOS=$os CGO_ENABLED=0 go vet -tags nogui ./...
+            GOOS=$os CGO_ENABLED=0 go vet -tags ci .
+          done
+
+  windows:
+    needs: check
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.20" # last Go release that supports Windows 7
+      - name: Install smartmontools and Inno Setup
+        run: |
+          choco install -y --no-progress smartmontools
+          choco install -y --no-progress --allow-downgrade innosetup --version 6.2.2
+      - name: Build
+        run: |
+          $v = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME.TrimStart('v') } else { '0.0.0' }
+          go run github.com/akavel/rsrc@v0.10.2 -arch amd64 -manifest packaging/windows/veridisk.exe.manifest -ico assets/icon.ico -o rsrc_windows_amd64.syso
+          New-Item -ItemType Directory -Force dist/windows | Out-Null
+          go build -trimpath -ldflags "-s -w -H=windowsgui -X main.version=$v" -o dist/windows/VeriDisk.exe .
+          Copy-Item "$env:ProgramFiles\smartmontools\bin\smartctl.exe" dist/windows/
+          Copy-Item LICENSE dist/windows/LICENSE.txt
+          Copy-Item packaging/THIRD_PARTY.md dist/windows/
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$v" packaging/windows/veridisk.iss
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: dist/*.exe
+
+  macos:
+    needs: check
+    strategy:
+      matrix:
+        include:
+          - runner: macos-15-intel
+            arch: x86_64
+          - runner: macos-15
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - run: brew install smartmontools
+      - name: Build
+        run: |
+          v=0.0.0; if [ "$GITHUB_REF_TYPE" = tag ]; then v=${GITHUB_REF_NAME#v}; fi
+          go build -trimpath -ldflags "-s -w -X main.version=$v" -o dist/veridisk .
+          sh packaging/macos/package.sh "$v" ${{ matrix.arch }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-${{ matrix.arch }}
+          path: dist/*.dmg
+
+  linux:
+    needs: check
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - run: sudo apt-get update && sudo apt-get install -y gcc libgl1-mesa-dev xorg-dev
+      - name: Build
+        run: |
+          v=0.0.0; if [ "$GITHUB_REF_TYPE" = tag ]; then v=${GITHUB_REF_NAME#v}; fi
+          go build -trimpath -ldflags "-s -w -X main.version=$v" -o dist/veridisk .
+          curl -fsSLo appimagetool https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x appimagetool
+          sh packaging/linux/package.sh "$v"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: |
+            dist/*.deb
+            dist/*.AppImage
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, macos, linux]
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "VeriDisk $GITHUB_REF_NAME" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

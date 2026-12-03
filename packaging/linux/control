@@ -1,0 +1,14 @@
+Package: veridisk
+Version: @VERSION@
+Section: utils
+Priority: optional
+Architecture: amd64
+Depends: libc6, libgl1, libx11-6, libxcursor1, libxi6, libxinerama1, libxrandr2, libxxf86vm1, pkexec | policykit-1, util-linux, fdisk | util-linux (<< 2.29.2-3~)
+Recommends: smartmontools, exfatprogs
+Suggests: dosfstools
+Maintainer: IT-EXPRESS-Bayern <248568528+IT-EXPRESS-Bayern@users.noreply.github.com>
+Homepage: https://github.com/IT-EXPRESS-Bayern/veridisk
+Description: check real capacity, health and speed of drives
+ VeriDisk detects fake USB sticks, memory cards and SSDs by writing and
+ verifying test data, shows SMART health data and measures read and write
+ speed.

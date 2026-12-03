@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=VeriDisk
+GenericName=Disk checker
+GenericName[de]=Datenträgerprüfung
+Comment=Check real capacity, health and speed of drives
+Comment[de]=Echte Kapazität, Gesundheit und Geschwindigkeit von Datenträgern prüfen
+Exec=veridisk
+Icon=veridisk
+Terminal=false
+Categories=System;Utility;
+Keywords=disk;usb;sd;fake;capacity;smart;benchmark;
