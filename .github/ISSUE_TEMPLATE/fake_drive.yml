@@ -1,0 +1,26 @@
+name: Fake drive report
+description: VeriDisk found a drive that does not hold what it claims
+labels: [fake-drive]
+body:
+  - type: input
+    id: drive
+    attributes:
+      label: Brand and model
+    validations:
+      required: true
+  - type: input
+    id: sizes
+    attributes:
+      label: Advertised and real capacity
+      placeholder: 2 TB advertised, 31.9 GB usable
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Where it was bought (optional)
+  - type: textarea
+    id: result
+    attributes:
+      label: VeriDisk result
+      render: text

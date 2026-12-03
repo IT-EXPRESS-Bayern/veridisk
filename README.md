@@ -2,6 +2,14 @@
 
 # VeriDisk
 
+[![Build](https://github.com/IT-EXPRESS-Bayern/veridisk/actions/workflows/build.yml/badge.svg)](https://github.com/IT-EXPRESS-Bayern/veridisk/actions/workflows/build.yml)
+[![Release](https://img.shields.io/github/v/release/IT-EXPRESS-Bayern/veridisk)](https://github.com/IT-EXPRESS-Bayern/veridisk/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/IT-EXPRESS-Bayern/veridisk/total)](https://github.com/IT-EXPRESS-Bayern/veridisk/releases)
+[![License: GPL-3.0](https://img.shields.io/github/license/IT-EXPRESS-Bayern/veridisk)](LICENSE)
+[![Go](https://img.shields.io/github/go-mod/go-version/IT-EXPRESS-Bayern/veridisk)](go.mod)
+![Platforms](https://img.shields.io/badge/platform-Windows%207--11%20%7C%20macOS%20%7C%20Linux-blue)
+[![Contributions welcome](https://img.shields.io/badge/contributions-welcome-brightgreen)](CONTRIBUTING.md)
+
 VeriDisk checks whether a drive really holds what it claims. It detects fake
 USB sticks, memory cards and SSDs, shows SMART health data and measures read
 and write speed. It runs on Windows 7 to 11, macOS and Linux, with a
@@ -94,6 +102,26 @@ CGO_ENABLED=0 go build -tags nogui .   # command line only, no C compiler needed
 Windows release builds use Go 1.20, the last version that supports Windows 7.
 The installers are built by the [workflow](.github/workflows/build.yml) on
 every tag; see `packaging/` for the scripts.
+
+## Contributing
+
+VeriDisk gets better with every drive it meets, and you can help:
+
+- **Report fake drives.** Found a fake stick or card? Open an issue with the
+  test result, brand and where it was bought.
+- **Test on your system.** Feedback from Windows 7, older macOS versions and
+  less common Linux distributions is especially valuable.
+- **Translate.** All texts live in [`i18n.go`](i18n.go); adding a language is
+  a single map.
+- **Write code.** Pick an issue labelled
+  [`good first issue`](https://github.com/IT-EXPRESS-Bayern/veridisk/labels/good%20first%20issue)
+  or [`help wanted`](https://github.com/IT-EXPRESS-Bayern/veridisk/labels/help%20wanted).
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the details. If VeriDisk helped
+you, a star makes the project easier to find for others.
+
+*Mitmachen ausdrücklich erwünscht: Fehlerberichte, Tests auf eigener
+Hardware, Übersetzungen und Code sind willkommen, gern auch auf Deutsch.*
 
 ## License
 

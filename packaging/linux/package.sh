@@ -18,5 +18,15 @@ appdir=dist/VeriDisk.AppDir
 install -Dm755 dist/veridisk "$appdir/usr/bin/veridisk"
 install -Dm644 packaging/linux/veridisk.desktop "$appdir/veridisk.desktop"
 install -Dm644 assets/icon.png "$appdir/veridisk.png"
+install -Dm644 LICENSE packaging/THIRD_PARTY.md -t "$appdir/usr/share/doc/veridisk/"
 ln -s usr/bin/veridisk "$appdir/AppRun"
+
+# Bundle smartctl with its libraries; glibc and friends come from the host.
+install -Dm755 "$(command -v smartctl)" "$appdir/usr/bin/smartctl"
+mkdir -p "$appdir/usr/lib"
+ldd "$appdir/usr/bin/smartctl" | awk '/=> \// {print $3}' |
+	grep -Ev '/(libc|libm|libdl|librt|libpthread|ld-linux[^/]*)\.so' |
+	xargs -r -I{} cp -L {} "$appdir/usr/lib/"
+patchelf --set-rpath '$ORIGIN/../lib' "$appdir/usr/bin/smartctl"
+ldd "$appdir/usr/bin/smartctl"
 ARCH=x86_64 ./appimagetool --appimage-extract-and-run "$appdir" "dist/VeriDisk-$version-linux-x86_64.AppImage"

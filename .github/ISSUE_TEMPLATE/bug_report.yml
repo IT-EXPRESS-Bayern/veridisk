@@ -1,0 +1,29 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: Windows 7 SP1, macOS 14.5, Ubuntu 24.04 ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: VeriDisk version
+    validations:
+      required: true
+  - type: input
+    id: drive
+    attributes:
+      label: Drive
+      placeholder: brand, advertised size, connection (USB, card reader, SATA, NVMe)
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Steps, expected and actual behaviour. Paste the result text and the output of `veridisk list`.
+    validations:
+      required: true

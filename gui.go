@@ -24,6 +24,7 @@ import (
 
 	"github.com/IT-EXPRESS-Bayern/veridisk/internal/check"
 	"github.com/IT-EXPRESS-Bayern/veridisk/internal/disk"
+	"github.com/IT-EXPRESS-Bayern/veridisk/internal/smart"
 )
 
 //go:embed assets/icon.png
@@ -240,13 +241,24 @@ func (u *ui) runSmart() {
 	if !ok {
 		return
 	}
-	u.runLocal(T("Health (SMART)")+": "+d.Model, func(context.Context) (string, error) {
-		r, err := readSmart(d)
-		if err != nil {
-			return "", err
+	title := T("Health (SMART)") + ": " + d.Model
+	// smartctl runs inside a privileged copy of VeriDisk, so the copy bundled
+	// with the app is found even where root cannot see the app's files.
+	self, err := selfPath()
+	if err == nil {
+		var cmd *exec.Cmd
+		if cmd, err = privileged(self, "info", "--ipc", d.Path); err == nil {
+			u.runHelper(title, cmd, func(raw json.RawMessage) (string, error) {
+				var r smart.Report
+				if err := json.Unmarshal(raw, &r); err != nil {
+					return "", err
+				}
+				return formatSmart(&r), nil
+			})
+			return
 		}
-		return formatSmart(r), nil
-	})
+	}
+	u.appendText(title + "\n" + T("Error: ") + err.Error())
 }
 
 // runFree and runBench use the first volume of a disk with several.

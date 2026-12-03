@@ -10,7 +10,9 @@ rm -rf "$app" dist/dmg dist/VeriDisk.iconset
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" dist/VeriDisk.iconset dist/dmg
 
 cp dist/veridisk "$app/Contents/MacOS/VeriDisk"
-cp "$(brew --prefix)/sbin/smartctl" "$app/Contents/MacOS/smartctl"
+smartctl=$(find "$(brew --prefix smartmontools)/" -name smartctl -type f | head -n 1)
+cp "$smartctl" "$app/Contents/MacOS/smartctl"
+otool -L "$app/Contents/MacOS/smartctl" # must list system libraries only
 sed "s/@VERSION@/$version/g" packaging/macos/Info.plist > "$app/Contents/Info.plist"
 cp LICENSE packaging/THIRD_PARTY.md "$app/Contents/Resources/"
 
