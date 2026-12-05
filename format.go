@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"strconv"
 	"strings"
 	"text/tabwriter"
 
@@ -18,15 +19,24 @@ var phaseLabels = map[string]string{
 	"read":    "Reading",
 }
 
+// dec formats f with prec decimals and the decimal separator of the language.
+func dec(f float64, prec int) string {
+	s := strconv.FormatFloat(f, 'f', prec, 64)
+	if german {
+		s = strings.Replace(s, ".", ",", 1)
+	}
+	return s
+}
+
 // formatBytes uses decimal units, like drive vendors do on the packaging.
 func formatBytes(n int64) string {
 	switch {
 	case n >= 1e12:
-		return fmt.Sprintf("%.2f TB", float64(n)/1e12)
+		return dec(float64(n)/1e12, 2) + " TB"
 	case n >= 1e9:
-		return fmt.Sprintf("%.2f GB", float64(n)/1e9)
+		return dec(float64(n)/1e9, 2) + " GB"
 	case n >= 1e6:
-		return fmt.Sprintf("%.1f MB", float64(n)/1e6)
+		return dec(float64(n)/1e6, 1) + " MB"
 	}
 	return fmt.Sprintf("%d B", n)
 }
