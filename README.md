@@ -20,6 +20,11 @@ angegeben, zeigt SMART-Gesundheitswerte und misst die Geschwindigkeit. Die
 Oberfläche erscheint automatisch auf Deutsch, wenn das System Deutsch
 eingestellt hat.*
 
+<p align="center">
+  <img src="assets/screenshots/main.png" width="49%" alt="VeriDisk showing a fake USB stick">
+  <img src="assets/screenshots/dark.png" width="49%" alt="VeriDisk health check in dark mode">
+</p>
+
 ## Features
 
 - **Capacity test, free space.** Fills the free space with test files, reads
@@ -32,6 +37,11 @@ eingestellt hat.*
   attribute table, read through `smartctl`.
 - **Benchmark.** Sequential 1 MiB and random 4 KiB reads and writes, single
   and multi-threaded, with incompressible data.
+- **Clear results.** Every test ends with a plain verdict (genuine, fake,
+  healthy, worn), key figures and charts. Results can be copied or saved as
+  a text file. Drives that are plugged in appear automatically, and the
+  destructive test only starts after typing a confirmation word. Light and
+  dark mode follow the system.
 
 The test pattern is unique for every 8-byte position, so drives that silently
 drop writes and drives that wrap addresses around are both caught. All test

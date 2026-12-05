@@ -157,6 +157,18 @@ func FreeSpace(path string) (int64, error) {
 	return int64(free), err
 }
 
+// VolumeSpace returns the bytes available to the caller and the total size of
+// the volume at path.
+func VolumeSpace(path string) (free, total int64, err error) {
+	p, err := windows.UTF16PtrFromString(path)
+	if err != nil {
+		return 0, 0, err
+	}
+	var f, t uint64
+	err = windows.GetDiskFreeSpaceEx(p, &f, &t, nil)
+	return int64(f), int64(t), err
+}
+
 // IsDiskFull reports whether err means the volume ran out of space.
 func IsDiskFull(err error) bool {
 	return errors.Is(err, windows.ERROR_DISK_FULL) || errors.Is(err, windows.ERROR_HANDLE_DISK_FULL)
